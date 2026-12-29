@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' data:; frame-src 'self' blob:; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Private preview</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#e6edfc;background:#08142b;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:28px;background:radial-gradient(ellipse at 80% 10%,#123568 0,transparent 62%)}
+form{width:min(100%,415px);margin-bottom:3vh}
+.lock{display:inline-flex;background:#1d457d;color:#cce0ff;border:1px solid #86aef842;border-radius:15px;padding:13px;margin-bottom:22px}
+h1{color:#fff;letter-spacing:-1.4px;font-size:clamp(32px,6vw,43px);line-height:1.14;font-weight:620;margin:0 0 12px}
+p{margin:0;color:#c4d2eb;line-height:1.5;font-size:17px}
+label{display:block;font-size:14px;font-weight:600;margin:32px 0 8px}
+input,button{font:inherit;min-height:52px;border-radius:10px}
+input{width:100%;border:1px solid #546b90;background:#07142a8c;color:white;padding:12px 70px 12px 14px;font-size:17px}
+.entry{position:relative}
+button{border:0;color:inherit;cursor:pointer;font-weight:600}
+.entry button{position:absolute;top:0;right:0;font-size:14px;background:none;color:#a6ceff;padding:0 15px}
+button[type=submit]{margin-top:16px;color:#051c43;background:#9dcbff;width:100%;transition:background .2s}
+button[type=submit]:hover{background:#c7e3ff}
+:focus-visible{outline:3px solid #6da6ff;outline-offset:3px}
+#alert{font-size:15px;min-height:48px;margin:12px 0;color:#ffcdc2}
+main[hidden],section[hidden]{display:none!important}
+section{height:100vh;height:100dvh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:0 4%;background:#081733;color:#dae7f9;font-size:13px}
+header button{background:none;color:#b6dcff;min-height:40px;padding:0 10px;font-size:14px}
+iframe{flex:1;min-height:0;border:none;background:white;width:100%}
+</style></head><body>
+<main><form id="access" autocomplete="off">
+<div class="lock" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 14v4"/></svg></div>
+<h1>Private preview</h1>
+<p>Enter the password you received to try the demo.</p>
+<label for="password">Password</label>
+<div class="entry"><input id="password" type="password" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="none" required maxlength="128" aria-describedby="alert"><button type="button" id="reveal" aria-label="Show password">Show</button></div>
+<button type="submit" id="unlock">Open demo</button>
+<p id="alert" role="alert"></p>
+<noscript>This preview requires JavaScript.</noscript>
+</form></main>
+<section hidden id="preview"><header><span>Private preview</span><button id="close" type="button">Lock preview</button></header></section>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const gate=document.querySelector('main'),field=el('password'),message=el('alert'),panel=el('preview'),button=el('unlock');
+let epoch=0;
+function mask(isHidden){
+ field.type=isHidden?'password':'text';
+ el('reveal').textContent=isHidden?'Show':'Hide';
+ el('reveal').setAttribute('aria-label',(isHidden?'Show':'Hide')+' password');
+}
+function lock(){
+ ++epoch;
+ panel.querySelector('iframe')?.remove();panel.hidden=true;gate.hidden=false;
+ message.textContent='';field.value='';mask(true);button.disabled=false;button.textContent='Open demo';
+}
+el('reveal').onclick=()=>mask(field.type!=='password');
+el('close').onclick=()=>{lock();field.focus()};
+window.addEventListener('pagehide',lock);
+el('access').onsubmit=async e=>{
+ e.preventDefault();
+ if(button.disabled)return;
+ const ticket=++epoch;
+ if(!globalThis.crypto?.subtle){message.textContent='Open the HTTPS link in a recent browser to continue.';return}
+ const pass=field.value.trim();if(!pass){message.textContent='Enter your password.';field.focus();return}
+ button.disabled=true;button.textContent='Opening…';message.textContent='';
+ let stage='load';
+ try{
+  const res=await fetch('./preview.bin',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+  if(!res.ok)throw Error('Offline');
+  const data=new Uint8Array(await res.arrayBuffer());
+  if(data.length<50||new TextDecoder().decode(data.slice(0,4))!=='PV01')throw Error('Unavailable');
+  const input=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:data.slice(4,20),iterations:600000},input,{name:'AES-GCM',length:256},false,['decrypt']);
+  stage='open';
+  const content=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(20,32),additionalData:data.slice(0,32)},key,data.slice(32));
+  if(ticket!==epoch)return;
+  const frame=document.createElement('iframe');frame.title='Interactive demo';frame.setAttribute('sandbox','allow-scripts allow-forms');
+  frame.srcdoc=new TextDecoder().decode(content);
+  field.value='';mask(true);gate.hidden=true;panel.hidden=false;panel.appendChild(frame);
+ }catch(error){
+  if(ticket!==epoch)return;
+  message.textContent=stage==='open'?'Couldn’t unlock the preview. Check your password and try again.':'The preview couldn’t load. Check your connection and try again.';
+  field.focus();field.select();
+ }finally{if(ticket===epoch){button.disabled=false;button.textContent='Open demo'}}
+};
+</script></body></html>
