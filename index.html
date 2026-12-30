@@ -66,7 +66,7 @@ header{min-height:60px}#project{font-weight:600;font-size:17px;letter-spacing:-.
 <p id="alert" role="alert"></p>
 <noscript>This preview requires JavaScript.</noscript>
 </form></main>
-<section hidden id="preview"><header><b id="project"></b><nav id="screens" aria-label="演示导航"></nav><button id="close" type="button" aria-label="Lock preview" title="Lock preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 14v4"/></svg><span>Lock preview</span></button></header></section>
+<section hidden id="preview"><header><b id="project"></b><nav id="screens" aria-label="Demo navigation"></nav><button id="close" type="button" aria-label="Lock preview" title="Lock preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 14v4"/></svg><span>Lock preview</span></button></header></section>
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
@@ -118,7 +118,7 @@ el('access').onsubmit=async e=>{
    Array.from(menu.children).forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===index)));
   }
   el('project').textContent=demos[0].brand;demos.forEach((item,i)=>{
-   const tab=document.createElement('button');tab.lang=item.lang;const kind=document.createElement('small');kind.lang='zh-CN';kind.textContent=item.role;tab.append(kind,document.createTextNode(item.label));
+   const tab=document.createElement('button');tab.lang=item.lang;const kind=document.createElement('small');kind.lang='en';kind.textContent=item.role;tab.append(kind,document.createTextNode(item.label));
    tab.onclick=()=>{select(i);history.replaceState(null,'','#'+item.id)};menu.appendChild(tab);
   });
   field.value='';mask(true);gate.hidden=true;panel.hidden=false;select(Math.max(0,demos.findIndex(d=>'#'+d.id===location.hash)));
