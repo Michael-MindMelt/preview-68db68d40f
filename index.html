@@ -49,7 +49,13 @@ header button{font-size:13px;padding:0 7px}
 #close span{display:none}
 #close svg{width:18px;height:18px}}
 @media(max-width:350px){header button{padding:0 4px;font-size:12px}}
-</style></head><body>
+header{min-height:60px}#project{font-weight:600;font-size:17px;letter-spacing:-.3px;white-space:nowrap}
+#screens{gap:12px}#screens button{display:grid;text-align:left;align-content:center;line-height:1.35;height:60px;font-size:15px;min-width:116px}
+#screens small{opacity:.83;font-size:11px;font-weight:450;letter-spacing:.03em}
+#screens button[aria-pressed=true]{background:#ffffff0b}#close{font-size:13px}
+@media(max-width:825px){#project{display:none}#screens{gap:3px}#screens button{min-width:0;padding:0 11px}}
+@media(max-width:485px){header{min-height:55px;padding:0 5px}#screens{flex:1;justify-content:space-around}#screens button{font-size:13.5px;height:55px;padding:0 5px}#screens small{font-size:10.5px;letter-spacing:0}}
+@media(max-width:355px){#screens button{font-size:12.5px;padding:0 4px}#screens small{font-size:10px}#close{min-width:36px}}</style></head><body>
 <main><form id="access" autocomplete="off">
 <div class="lock" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 14v4"/></svg></div>
 <h1>Private preview</h1>
@@ -60,7 +66,7 @@ header button{font-size:13px;padding:0 7px}
 <p id="alert" role="alert"></p>
 <noscript>This preview requires JavaScript.</noscript>
 </form></main>
-<section hidden id="preview"><header><nav id="screens" aria-label="Demos"></nav><button id="close" type="button" aria-label="Lock preview" title="Lock preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 14v4"/></svg><span>Lock preview</span></button></header></section>
+<section hidden id="preview"><header><b id="project"></b><nav id="screens" aria-label="演示导航"></nav><button id="close" type="button" aria-label="Lock preview" title="Lock preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 14v4"/></svg><span>Lock preview</span></button></header></section>
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
@@ -73,7 +79,7 @@ function mask(isHidden){
 }
 function lock(){
  ++epoch;
- panel.querySelectorAll('iframe').forEach(frame=>frame.remove());el('screens').replaceChildren();panel.hidden=true;gate.hidden=false;
+ panel.querySelectorAll('iframe').forEach(frame=>frame.remove());el('screens').replaceChildren();el('project').textContent='';panel.hidden=true;gate.hidden=false;
  message.textContent='';field.value='';mask(true);button.disabled=false;button.textContent='Open demo';
 }
 el('reveal').onclick=()=>mask(field.type!=='password');
@@ -111,8 +117,8 @@ el('access').onsubmit=async e=>{
    frames.forEach((frame,i)=>{if(i!==index&&!frame.hidden){frame.contentWindow.postMessage({type:'pause-demo'},'*')}frame.hidden=i!==index});
    Array.from(menu.children).forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===index)));
   }
-  demos.forEach((item,i)=>{
-   const tab=document.createElement('button');tab.lang=item.lang;tab.textContent=item.label;
+  el('project').textContent=demos[0].brand;demos.forEach((item,i)=>{
+   const tab=document.createElement('button');tab.lang=item.lang;const kind=document.createElement('small');kind.lang='zh-CN';kind.textContent=item.role;tab.append(kind,document.createTextNode(item.label));
    tab.onclick=()=>{select(i);history.replaceState(null,'','#'+item.id)};menu.appendChild(tab);
   });
   field.value='';mask(true);gate.hidden=true;panel.hidden=false;select(Math.max(0,demos.findIndex(d=>'#'+d.id===location.hash)));
