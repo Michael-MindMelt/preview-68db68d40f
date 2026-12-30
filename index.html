@@ -31,6 +31,24 @@ section{height:100vh;height:100dvh;display:flex;flex-direction:column}
 header{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:0 4%;background:#081733;color:#dae7f9;font-size:13px}
 header button{background:none;color:#b6dcff;min-height:40px;padding:0 10px;font-size:14px}
 iframe{flex:1;min-height:0;border:none;background:white;width:100%}
+header{background:#112846;gap:6px;color:#e5fff6;min-height:48px;padding:0 clamp(9px,3vw,48px)}
+header button{min-height:44px;font-size:14px;color:#d6e7ff;padding:0 11px;white-space:nowrap}
+header button:hover{color:#fff}
+#screens{display:flex;gap:6px;align-items:center}
+#screens button{border-radius:0;border-bottom:3px solid transparent;border-top:3px solid transparent}
+#screens button[aria-pressed="true"]{color:#b8eaff;border-bottom-color:currentColor}
+#close{display:flex;align-items:center;gap:7px}
+#close svg{width:16px;height:16px}
+iframe[hidden]{display:none}
+iframe{min-width:0}
+@media(max-width:530px){
+header{gap:1px;padding:0 6px}
+header button{font-size:13px;padding:0 7px}
+#screens{gap:0}
+#close{justify-content:center;min-width:42px}
+#close span{display:none}
+#close svg{width:18px;height:18px}}
+@media(max-width:350px){header button{padding:0 4px;font-size:12px}}
 </style></head><body>
 <main><form id="access" autocomplete="off">
 <div class="lock" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 14v4"/></svg></div>
@@ -42,7 +60,7 @@ iframe{flex:1;min-height:0;border:none;background:white;width:100%}
 <p id="alert" role="alert"></p>
 <noscript>This preview requires JavaScript.</noscript>
 </form></main>
-<section hidden id="preview"><header><span>Private preview</span><button id="close" type="button">Lock preview</button></header></section>
+<section hidden id="preview"><header><nav id="screens" aria-label="Demos"></nav><button id="close" type="button" aria-label="Lock preview" title="Lock preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 14v4"/></svg><span>Lock preview</span></button></header></section>
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
@@ -55,7 +73,7 @@ function mask(isHidden){
 }
 function lock(){
  ++epoch;
- panel.querySelector('iframe')?.remove();panel.hidden=true;gate.hidden=false;
+ panel.querySelectorAll('iframe').forEach(frame=>frame.remove());el('screens').replaceChildren();panel.hidden=true;gate.hidden=false;
  message.textContent='';field.value='';mask(true);button.disabled=false;button.textContent='Open demo';
 }
 el('reveal').onclick=()=>mask(field.type!=='password');
@@ -79,9 +97,25 @@ el('access').onsubmit=async e=>{
   stage='open';
   const content=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(20,32),additionalData:data.slice(0,32)},key,data.slice(32));
   if(ticket!==epoch)return;
-  const frame=document.createElement('iframe');frame.title='Interactive demo';frame.setAttribute('sandbox','allow-scripts allow-forms');
-  frame.srcdoc=new TextDecoder().decode(content);
-  field.value='';mask(true);gate.hidden=true;panel.hidden=false;panel.appendChild(frame);
+  const demos=JSON.parse(new TextDecoder().decode(content));
+  const menu=el('screens'),frames=[];
+  function select(index){
+   if(!frames[index]){
+    const page=demos[index];
+    const frame=document.createElement('iframe');
+    frame.title=page.label;frame.id='demo'+index;
+    frame.setAttribute('sandbox','allow-scripts '+(page.exportable?'allow-downloads':'allow-popups allow-popups-to-escape-sandbox'));
+    frame.referrerPolicy='no-referrer';frame.srcdoc=page.html;
+    frames[index]=frame;panel.appendChild(frame);
+   }
+   frames.forEach((frame,i)=>{if(i!==index&&!frame.hidden){frame.contentWindow.postMessage({type:'pause-demo'},'*')}frame.hidden=i!==index});
+   Array.from(menu.children).forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===index)));
+  }
+  demos.forEach((item,i)=>{
+   const tab=document.createElement('button');tab.lang=item.lang;tab.textContent=item.label;
+   tab.onclick=()=>{select(i);history.replaceState(null,'','#'+item.id)};menu.appendChild(tab);
+  });
+  field.value='';mask(true);gate.hidden=true;panel.hidden=false;select(Math.max(0,demos.findIndex(d=>'#'+d.id===location.hash)));
  }catch(error){
   if(ticket!==epoch)return;
   message.textContent=stage==='open'?'Couldn’t unlock the preview. Check your password and try again.':'The preview couldn’t load. Check your connection and try again.';
