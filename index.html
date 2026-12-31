@@ -55,7 +55,38 @@ header{min-height:60px}#project{font-weight:600;font-size:17px;letter-spacing:-.
 #screens button[aria-pressed=true]{background:#ffffff0b}#close{font-size:13px}
 @media(max-width:825px){#project{display:none}#screens{gap:3px}#screens button{min-width:0;padding:0 11px}}
 @media(max-width:485px){header{min-height:55px;padding:0 5px}#screens{flex:1;justify-content:space-around}#screens button{font-size:13.5px;height:55px;padding:0 5px}#screens small{font-size:10.5px;letter-spacing:0}}
-@media(max-width:355px){#screens button{font-size:12.5px;padding:0 4px}#screens small{font-size:10px}#close{min-width:36px}}</style></head><body>
+@media(max-width:355px){#screens button{font-size:12.5px;padding:0 4px}#screens small{font-size:10px}#close{min-width:36px}}#preview>header{min-height:54px;height:54px;position:relative;z-index:1;gap:14px}
+#screens{display:flex;justify-content:center;flex:1;gap:14px}
+#screens button{align-items:center;justify-content:center;text-align:center;display:inline-flex;min-width:0;height:54px;font-size:15px;font-weight:600;padding:0 12px;align-content:center}
+#screens>button[aria-pressed=true]{background:none}
+#screens button:focus-visible,#close:focus-visible{outline:2px solid white;outline-offset:-4px}
+#screens .more{position:relative}
+#screens #more{font-size:14px;font-weight:500;gap:8px;color:inherit}
+#screens #more:after{content:"";border-bottom:1.7px solid currentColor;border-right:1.7px solid currentColor;width:6px;height:6px;transform:translateY(-2px) rotate(45deg)}
+#screens #more[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+#screens #more.selected{border-bottom-color:currentColor}
+#extras{position:absolute;top:calc(100% - 2px);right:0;padding:5px 10px;box-shadow:0 8px 26px #07151e24;min-width:235px;background:#fff;border:1px solid #ccdcd8;border-radius:9px;z-index:5}
+#screens #extras button{width:100%;align-items:flex-start;text-align:left;flex-direction:column;gap:2px;color:#143245;border:none;border-radius:5px;box-shadow:none;padding:6px 11px;height:62px}
+#screens #extras button+button{border-top:1px solid #dae2e9}
+#screens #extras button:hover,#screens #extras button[aria-pressed=true]{background:#ebf3f3}
+#screens #extras small{font-size:13px;line-height:1.25;letter-spacing:0}
+#extras[hidden]{display:none}
+@media(max-width:825px){#screens{justify-content:flex-start}#screens .more{margin-left:auto}#extras{right:-35px}#preview>header{gap:4px}}
+@media(max-width:540px){#screens{gap:0}#screens button{font-size:14px;padding:0 9px}#screens #more{font-size:13px}#close{min-width:38px;padding:0 8px}#preview>header{padding:0 5px}}
+@media(max-width:354px){#screens button{font-size:13px;padding:0 5px}#screens #more{padding:0 4px;font-size:12px}}
+#close{font-weight:540}
+#confirmExit{max-width:min(92vw,420px);padding:26px;border:0;border-radius:16px;color:#162e3b}
+#confirmExit::backdrop{background:#0015269c}
+#confirmExit h2{font-size:25px;margin:0 0 10px;line-height:1.25}
+#confirmExit p{font-size:16px;color:#384e58}
+#confirmExit div{display:flex;justify-content:flex-end;gap:14px;margin-top:21px}
+#confirmExit button{min-height:43px;font-size:15px;padding:9px 17px;border-radius:8px;background:#e7eff2;color:#123548}
+#confirmExit #exit{background:#163847;color:white}
+@media(max-width:530px){#close svg{display:none}#close span{display:inline}#close{min-width:38px;padding:0 6px}}
+@media(max-width:825px){header:has(#screens>button:only-of-type) #project{display:inline;font-size:14px;padding-left:8px}}
+@media(max-width:480px){header:has(#screens>button:only-of-type) #project{font-size:13px;padding-left:5px}}
+@media(max-width:385px){header:has(#screens>button:only-of-type) #project{display:none}}
+</style></head><body>
 <main><form id="access" autocomplete="off">
 <div class="lock" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 14v4"/></svg></div>
 <h1>Private preview</h1>
@@ -66,24 +97,24 @@ header{min-height:60px}#project{font-weight:600;font-size:17px;letter-spacing:-.
 <p id="alert" role="alert"></p>
 <noscript>This preview requires JavaScript.</noscript>
 </form></main>
-<section hidden id="preview"><header><b id="project"></b><nav id="screens" aria-label="Demo navigation"></nav><button id="close" type="button" aria-label="Lock preview" title="Lock preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 14v4"/></svg><span>Lock preview</span></button></header></section>
+<section hidden id="preview"><header><b id="project"></b><nav id="screens" aria-label="Demo navigation"></nav><button id="close" type="button" title="Exit preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M10 4H4v16h6M15 7l5 5-5 5M8 12h12"/></svg><span>Exit</span></button></header></section><dialog id="confirmExit" aria-labelledby="exitHeading"><h2 id="exitHeading">Exit the preview?</h2><p>This clears your demo progress and locks the preview. You’ll need the password to open it again.</p><div><button id="stay" autofocus>Stay</button><button id="exit">Exit and lock</button></div></dialog>
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
 const gate=document.querySelector('main'),field=el('password'),message=el('alert'),panel=el('preview'),button=el('unlock');
-let epoch=0;
+let epoch=0,cleanup=()=>{};
 function mask(isHidden){
  field.type=isHidden?'password':'text';
  el('reveal').textContent=isHidden?'Show':'Hide';
  el('reveal').setAttribute('aria-label',(isHidden?'Show':'Hide')+' password');
 }
 function lock(){
- ++epoch;
+ ++epoch;confirmExit.close();cleanup();cleanup=()=>{};
  panel.querySelectorAll('iframe').forEach(frame=>frame.remove());el('screens').replaceChildren();el('project').textContent='';panel.hidden=true;gate.hidden=false;
  message.textContent='';field.value='';mask(true);button.disabled=false;button.textContent='Open demo';
 }
 el('reveal').onclick=()=>mask(field.type!=='password');
-el('close').onclick=()=>{lock();field.focus()};
+const confirmExit=el('confirmExit');el('close').onclick=()=>confirmExit.showModal();el('stay').onclick=()=>confirmExit.close();el('exit').onclick=()=>{lock();field.focus()};
 window.addEventListener('pagehide',lock);
 el('access').onsubmit=async e=>{
  e.preventDefault();
@@ -115,13 +146,51 @@ el('access').onsubmit=async e=>{
     frames[index]=frame;panel.appendChild(frame);
    }
    frames.forEach((frame,i)=>{if(i!==index&&!frame.hidden){frame.contentWindow.postMessage({type:'pause-demo'},'*')}frame.hidden=i!==index});
-   Array.from(menu.children).forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===index)));
   }
-  el('project').textContent=demos[0].brand;demos.forEach((item,i)=>{
-   const tab=document.createElement('button');tab.lang=item.lang;const kind=document.createElement('small');kind.lang='en';kind.textContent=item.role;tab.append(kind,document.createTextNode(item.label));
-   tab.onclick=()=>{select(i);history.replaceState(null,'','#'+item.id)};menu.appendChild(tab);
+  el('project').textContent=demos[0].brand;
+  const mainCount=demos[1].id==='pick'?2:1;
+  const more=document.createElement('div'),toggle=document.createElement('button'),extras=document.createElement('div');
+  more.className='more';toggle.id='more';toggle.setAttribute('aria-controls','extras');toggle.setAttribute('aria-expanded','false');
+  toggle.textContent='More';toggle.type='button';extras.id='extras';extras.hidden=true;more.append(toggle,extras);
+  const closeMenu=()=>{extras.hidden=true;toggle.setAttribute('aria-expanded','false')};
+  toggle.onclick=()=>{extras.hidden=!extras.hidden;toggle.setAttribute('aria-expanded',String(!extras.hidden))};
+  const tabs=demos.map((item,i)=>{
+   const tab=document.createElement('button');tab.type='button';tab.lang=item.lang;tab.textContent=item.label;
+   if(i<mainCount)menu.appendChild(tab);
+   else{
+    const kind=document.createElement('small');kind.lang='en';kind.textContent=item.role;
+    tab.append(kind);extras.appendChild(tab)
+   }
+   tab.onclick=()=>openTab(i);return tab
   });
-  field.value='';mask(true);gate.hidden=true;panel.hidden=false;select(Math.max(0,demos.findIndex(d=>'#'+d.id===location.hash)));
+  menu.appendChild(more);
+  function openTab(i){
+   if(i<0||i>=tabs.length)return;
+   select(i);closeMenu();
+   tabs.forEach((tab,n)=>tab.setAttribute('aria-pressed',String(i===n)));
+   toggle.textContent=i>=mainCount?demos[i].label:'More';
+   toggle.classList.toggle('selected',i>=mainCount);
+   if(i>=mainCount)toggle.focus({preventScroll:true});
+   history.replaceState(null,'','#'+demos[i].id);
+  }
+  function route(e){
+   if(ticket!==epoch||!e.data||e.data.type!=='demo-nav')return;
+   if(!frames.some(f=>f&&!f.hidden&&e.source===f.contentWindow))return;
+   openTab(demos.findIndex(d=>d.id===e.data.id))
+  }
+  function outside(e){if(!more.contains(e.target))closeMenu()}
+  function escapeMenu(e){if(e.key==='Escape'&&!extras.hidden){closeMenu();toggle.focus()}}
+  function hash(){const i=demos.findIndex(d=>'#'+d.id===location.hash);if(i>=0)openTab(i)}
+  window.addEventListener('message',route);document.addEventListener('pointerdown',outside);
+  document.addEventListener('keydown',escapeMenu);window.addEventListener('blur',closeMenu);window.addEventListener('hashchange',hash);
+  cleanup=()=>{
+   window.removeEventListener('message',route);document.removeEventListener('pointerdown',outside);
+   document.removeEventListener('keydown',escapeMenu);window.removeEventListener('blur',closeMenu);window.removeEventListener('hashchange',hash);
+  };
+  field.value='';mask(true);gate.hidden=true;panel.hidden=false;
+  const first=demos.findIndex(d=>'#'+d.id===location.hash);
+  if(first<0){select(0);tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===0)))}
+  else openTab(first);
  }catch(error){
   if(ticket!==epoch)return;
   message.textContent=stage==='open'?'Couldn’t unlock the preview. Check your password and try again.':'The preview couldn’t load. Check your connection and try again.';
